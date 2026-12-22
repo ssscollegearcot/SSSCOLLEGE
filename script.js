@@ -11,8 +11,8 @@
    (see backend/README.md for setup + deployment instructions)
 ═════════════════════════════════════════════════════════ */
 const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-  ? 'http://localhost:4000/api'
-  : 'https://YOUR-DEPLOYED-BACKEND-URL.com/api'; // ← replace after deploying backend/
+  ? 'http://localhost:3001/api'
+  : '/api'; // Same-origin API in production; proxy /api to the Node service if hosted separately.
 
 async function apiRequest(path, options = {}) {
   const opts = { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } };
@@ -1072,16 +1072,46 @@ async function submitContactForm() {
 ═════════════════════════════════════════════════════════ */
 function toggleNav() {
   const navList = document.getElementById('navList');
-  const ham     = document.getElementById('hamburger');
-  if(!navList) return;
-  navList.classList.toggle('open');
-  const spans = ham?.querySelectorAll('span');
-  if (navList.classList.contains('open')) {
-    if(spans){ spans[0].style.transform='translateY(7px) rotate(45deg)'; spans[1].style.opacity='0'; spans[2].style.transform='translateY(-7px) rotate(-45deg)'; }
-  } else {
-    if(spans) spans.forEach(s=>{s.style.transform='';s.style.opacity='';});
-  }
+  const ham = document.getElementById('hamburger');
+  if (!navList || !ham) return;
+  const isOpen = navList.classList.toggle('open');
+  ham.setAttribute('aria-expanded', String(isOpen));
+  ham.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+  ham.classList.toggle('is-open', isOpen);
+  document.body.classList.toggle('nav-menu-open', isOpen);
 }
+
+function closeMobileNav() {
+  const navList = document.getElementById('navList');
+  const ham = document.getElementById('hamburger');
+  if (!navList || !ham) return;
+  navList.classList.remove('open');
+  ham.classList.remove('is-open');
+  ham.setAttribute('aria-expanded', 'false');
+  ham.setAttribute('aria-label', 'Open navigation menu');
+  document.body.classList.remove('nav-menu-open');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const navList = document.getElementById('navList');
+  const ham = document.getElementById('hamburger');
+  if (ham) {
+    ham.setAttribute('aria-controls', 'navList');
+    ham.setAttribute('aria-expanded', 'false');
+    ham.setAttribute('aria-label', 'Open navigation menu');
+  }
+  if (navList) {
+    navList.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', closeMobileNav);
+    });
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMobileNav();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) closeMobileNav();
+  }, { passive: true });
+});
 
 /* ═════════════════════════════════════════════════════════
    SCROLL / BACK-TO-TOP
