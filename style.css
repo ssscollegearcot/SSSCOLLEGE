@@ -4075,3 +4075,33 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 @media (min-width: 1440px) {
   .container { max-width: 1280px; }
 }
+
+/* Mobile masthead: keep the menu control visible over the campus banner */
+@media (max-width: 768px) {
+  .main-header .header-tvu-logo { display: none; }
+  .main-header .hamburger {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+    z-index: 5;
+    margin: 0 10px 0 0;
+    padding: 11px;
+    border-radius: 8px;
+    background: var(--navy);
+  }
+  .main-header .hamburger span { background: #fff; }
+  .nav-container { position: relative; flex-wrap: wrap; align-items: center; }
+  .nav-list {
+    top: 100%;
+    left: -12px;
+    right: -12px;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    background: var(--navy);
+  }
+  .nav-quick-bar { margin-left: auto; padding: 7px 4px; }
+  .lang-switch { margin-left: 8px; }
+  .nav-list > li > a { min-height: 46px; }
+}
